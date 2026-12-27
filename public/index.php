@@ -545,7 +545,7 @@ try {
             if (is_post() && post_string('action') === 'delete') {
                 require_csrf();
                 try {
-                    $found = license_find(post_string('id'));
+                    $found = license_find($key);
                     if ($found === null) {
                         throw new AppException('License not found.');
                     }
