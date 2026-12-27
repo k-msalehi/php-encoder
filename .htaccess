@@ -1,0 +1,23 @@
+# PYP Encoder UI - for hosting where the document root is this folder itself
+# (shared hosting, Plesk "httpdocs", cPanel "public_html", ...).
+# Every request is rewritten INTERNALLY to public/, so data/, src/, lib/ and tests/ are never served.
+# Better: point the document root directly to public/ (then this file is not used).
+
+Options -Indexes -MultiViews
+
+# Hidden files and folders (.git, .env, ...) are never served. /.well-known/ stays reachable.
+RedirectMatch 404 "(^|/)\.(?!well-known/)"
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^\.well-known/ - [L]
+  # already inside public/ (after the internal rewrite)
+  RewriteRule ^public/ - [L]
+  # everything else goes to public/
+  RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Fail closed: without mod_rewrite this folder serves nothing (instead of exposing data/ and src/).
+<IfModule !mod_rewrite.c>
+  Require all denied
+</IfModule>
